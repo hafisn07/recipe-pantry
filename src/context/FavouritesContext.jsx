@@ -1,33 +1,33 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useState, useEffect, useContext } from "react";
 
-const FavouritesContext = createContext(null);
+// step 1 create a context
+export const FavouritesContext = createContext();
 
-export function FavouritesProvider({ children }) {
-  const [saved, setSaved] = useState([]);
+// step 2 intialize the function
+function FavouritesProvider({ children }) {
+  const [faviorates, setFavourites] = useState(() => {
+    const savedFavourites = localStorage.getItem("favourites");
+    return savedFavourites ? JSON.parse(savedFavourites) : [];
+  });
 
-  function toggle(recipe) {
-    setSaved((prev) =>
-      prev.some((r) => r.id === recipe.id)
-        ? prev.filter((r) => r.id !== recipe.id)
-        : [...prev, recipe]
-    );
-  }
+  useEffect(() => {
+    localStorage.setItem("favourites", JSON.stringify(faviorates));
+  }, [faviorates]);
 
-  function isSaved(id) {
-    return saved.some((r) => r.id === id);
+  function addToFavourites(mealItem) {
+    setFavourites((prev) => [...prev, mealItem]);
   }
 
   return (
-    <FavouritesContext.Provider value={{ saved, toggle, isSaved }}>
+    <FavouritesContext.Provider value={{ faviorates, addToFavourites }}>
       {children}
     </FavouritesContext.Provider>
   );
 }
 
 export function useFavourites() {
-  const context = useContext(FavouritesContext);
-  if (!context) {
-    throw new Error("useFavourites must be used within a FavouritesProvider");
-  }
-  return context;
+  return useContext(FavouritesContext);
 }
+
+// step 3 export a provider
+export default FavouritesProvider;

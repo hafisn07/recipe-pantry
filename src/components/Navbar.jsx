@@ -13,6 +13,9 @@ export default function Navbar() {
         <NavLink to="/" end className={linkClasses}>
           Home
         </NavLink>
+        <NavLink to="/products" className={linkClasses}>
+          Products
+        </NavLink>
         <NavLink to="/favourites" className={linkClasses}>
           Favourites
         </NavLink>
